@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGALAM'S</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #101024;
+  color: white;
+}
+
+header {
+  padding: 23px;
+  background: linear-gradient(120deg,#5425b9,#1769ff);
+  border-radius: 0 0 25px 25px;
+}
+
+header h1 {
+  font-size: 27px;
+}
+
+header p {
+  margin-top: 7px;
+  color: #ddd;
+}
+
+main {
+  padding: 20px;
+  padding-bottom: 100px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 18px;
+}
+
+.card {
+  background: #20203b;
+  padding: 18px;
+  border-radius: 17px;
+  margin-bottom: 15px;
+}
+
+input:not([type="checkbox"]), select, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #15152b;
+  color: white;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #7044ed;
+}
+
+button {
+  border: none;
+  background: #7044ed;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.action {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.profile {
+  text-align: center;
+}
+
+.avatar {
+  width: 75px;
+  height: 75px;
+  background: linear-gradient(135deg,#7044ed,#1688ff);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  margin: auto auto 12px;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #15152b;
+  font-size: 13px;
+  color: #b8a3ff;
+}
+
+.result-item {
+  text-align: left;
+  background: #15152b;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #20203b;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 4px;
+}
+
+nav button {
+  background: transparent;
+  font-size: 12px;
+  padding: 8px 4px;
+}
+
+small {
+  color: #aaa;
+  display: block;
+  margin-top: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💜 NGALAM'S</h1>
+  <p>Découvre, partage et fais connaissance.</p>
+</header>
+
+<main>
+
+<!-- ACCUEIL -->
+<section id="home" class="page active">
+  <h2>Bienvenue sur NGALAM'S</h2>
+
+  <div class="card">
+    <h3>🌍 Ton espace social</h3>
+    <p>Découvre des personnes qui partagent tes passions.</p>
+  </div>
+
+  <div class="card">
+    <h3>✨ Tes centres d'intérêt</h3>
+    <p>Sport, musique, jeux vidéo, cinéma et bien plus.</p>
+  </div>
+
+  <div class="card">
+    <h3>🔎 Trouve ta communauté</h3>
+    <button class="action" onclick="showPage('search')">
+      Découvrir les profils
+    </button>
+  </div>
+</section>
+
+<!-- RECHERCHE -->
+<section id="search" class="page">
+  <h2>🔎 Recherche de profils</h2>
+
+  <div class="card">
+    <input id="searchName" placeholder="Rechercher un pseudo...">
+
+    <select id="interest">
+      <option value="">Tous les centres d'intérêt</option>
+      <option value="Football">Football</option>
+      <option value="Musique">Musique</option>
+      <option value="Gaming">Gaming</option>
+      <option value="Cinéma">Cinéma</option>
+    </select>
+
+    <button class="action" onclick="searchProfile()">
+      Rechercher
+    </button>
+  </div>
+
+  <div class="card profile" id="results">
+    <p>Les profils de démonstration apparaîtront ici.</p>
+  </div>
+</section>
+
+<!-- PROFIL -->
+<section id="profile" class="page">
+  <h2>👤 Mon profil</h2>
+
+  <div class="card profile">
+    <div class="avatar">👤</div>
+    <h3 id="displayName">Utilisateur</h3>
+    <p id="displayId">ID : NG-0001</p>
+    <p id="displayBio" style="margin-top: 8px; color: #ddd;"></p>
+    <span class="badge" id="displayHobby">Football</span>
+  </div>
+
+  <div class="card">
+    <h3>Modifier mon profil</h3>
+
+    <input id="name" placeholder="Ton pseudo">
+    <textarea id="bio" placeholder="Parle de tes passions"></textarea>
+
+    <select id="hobby">
+      <option value="Football">Football</option>
+      <option value="Musique">Musique</option>
+      <option value="Gaming">Gaming</option>
+      <option value="Cinéma">Cinéma</option>
+    </select>
+
+    <button class="action" onclick="saveProfile()">
+      Enregistrer
+    </button>
+  </div>
+</section>
+
+<!-- PARAMETRES -->
+<section id="settings" class="page">
+  <h2>⚙️ Paramètres</h2>
+
+  <div class="card">
+    <h3>🔎 Recherche de profils</h3>
+    <p>Gère tes préférences de découverte.</p>
+    <button class="action" onclick="showPage('search')">Ouvrir</button>
+  </div>
+
+  <div class="card">
+    <h3>👤 Profil et identifiant</h3>
+    <p>Gère ton pseudo et ton identifiant.</p>
+    <button class="action" onclick="showPage('profile')">Modifier mon profil</button>
+  </div>
+
+  <div class="card">
+    <h3>🔔 Notifications</h3>
+    <label class="checkbox-label">
+      <input type="checkbox" id="notifications" checked onchange="saveSettings()">
+      Recevoir les notifications
+    </label>
+  </div>
+
+  <div class="card">
+    <h3>🔒 Confidentialité</h3>
+    <p>Protège tes informations personnelles.</p>
+    <label class="checkbox-label">
+      <input type="checkbox" id="private" checked onchange="saveSettings()">
+      Profil privé
+    </label>
+  </div>
+
+  <div class="card">
+    <h3>🛡️ Sécurité</h3>
+    <button class="action" onclick="alert('Les profils signalés seront traités par la modération.')">
+      Signaler un profil
+    </button>
+    <button class="action" onclick="alert('Les utilisateurs bloqués ne pourront plus interagir avec toi.')">
+      Gestion des blocages
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>ℹ️ À propos</h3>
+    <p>NGALAM'S - Version 1.0</p>
+    <p>Une communauté pour découvrir de nouveaux amis.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button onclick="showPage('home')">🏠<br>Accueil</button>
+  <button onclick="showPage('search')">🔎<br>Recherche</button>
+  <button onclick="showPage('profile')">👤<br>Profil</button>
+  <button onclick="showPage('settings')">⚙️<br>Paramètres</button>
+</nav>
+
+<script>
+const demoProfiles = [
+  { name: "Tshilombo", hobby: "Football", bio: "Fan de matchs du week-end et de tactique." },
+  { name: "Ekule", hobby: "Musique", bio: "Découvre de nouveaux sons et playlists." },
+  { name: "Milambo", hobby: "Gaming", bio: "Toujours partant pour des sessions multijoueur." },
+  { name: "Ngoie", hobby: "Cinéma", bio: "Amateur de séries et de films d'aventure." }
+];
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProfileView(name, bio, hobby) {
+  document.getElementById('displayName').innerText = name || "Utilisateur";
+  document.getElementById('displayBio').innerText = bio || "";
+  document.getElementById('displayHobby').innerText = hobby || "Football";
+}
+
+function saveProfile() {
+  const name = document.getElementById('name').value.trim();
+  const bio = document.getElementById('bio').value.trim();
+  const hobby = document.getElementById('hobby').value;
+
+  if (!name) {
+    alert("Entre un pseudo !");
+    return;
+  }
+
+  localStorage.setItem('ngName', name);
+  localStorage.setItem('ngBio', bio);
+  localStorage.setItem('ngHobby', hobby);
+
+  updateProfileView(name, bio, hobby);
+  alert("Profil enregistré !");
+}
+
+function saveSettings() {
+  const notif = document.getElementById('notifications').checked;
+  const priv = document.getElementById('private').checked;
+  localStorage.setItem('ngNotif', notif);
+  localStorage.setItem('ngPrivate', priv);
+}
+
+function searchProfile() {
+  const queryName = document.getElementById('searchName').value.trim().toLowerCase();
+  const queryHobby = document.getElementById('interest').value;
+
+  const filtered = demoProfiles.filter(p => {
+    const matchName = !queryName || p.name.toLowerCase().includes(queryName);
+    const matchHobby = !queryHobby || p.hobby === queryHobby;
+    return matchName && matchHobby;
+  });
+
+  if (filtered.length === 0) {
+    document.getElementById('results').innerHTML =
+      "<p>Aucun profil de démonstration ne correspond à cette recherche.</p>" +
+      "<small>Démo : profils fictifs locaux.</small>";
+    return;
+  }
+
+  const html = filtered.map(p =>
+    "<div class='result-item'>" +
+      "<strong>" + p.name + "</strong> · <span style='color:#b8a3ff;'>" + p.hobby + "</span>" +
+      "<p style='margin-top:6px; color:#ddd; font-size:14px;'>" + p.bio + "</p>" +
+    "</div>"
+  ).join("");
+
+  document.getElementById('results').innerHTML =
+    "<h3>Résultats (" + filtered.length + ")</h3>" +
+    html +
+    "<small>Démo : profils fictifs locaux.</small>";
+}
+
+window.onload = function() {
+  const name = localStorage.getItem('ngName') || "";
+  const bio = localStorage.getItem('ngBio') || "";
+  const hobby = localStorage.getItem('ngHobby') || "Football";
+
+  if (name) {
+    document.getElementById('name').value = name;
+  }
+  document.getElementById('bio').value = bio;
+  document.getElementById('hobby').value = hobby;
+  updateProfileView(name, bio, hobby);
+
+  const savedNotif = localStorage.getItem('ngNotif');
+  const savedPrivate = localStorage.getItem('ngPrivate');
+  if (savedNotif !== null) {
+    document.getElementById('notifications').checked = (savedNotif === 'true');
+  }
+  if (savedPrivate !== null) {
+    document.getElementById('private').checked = (savedPrivate === 'true');
+  }
+};
+</script>
+
+</body>
+        </html>
+    
