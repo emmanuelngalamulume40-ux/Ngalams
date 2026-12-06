@@ -1,3 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGALAM'S SCORE</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#07110d;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#10251a;padding:22px 15px;
+ border-bottom:2px solid #00e676;
+}
+header h1{color:#00e676;font-size:25px}
+header p{color:#a9b8ae;margin-top:6px;font-size:12px}
+.live{
+ color:#00e676;font-size:12px;
+ margin-top:12px;
+}
+nav{
+ display:flex;gap:10px;padding:13px;
+ background:#102019;overflow-x:auto;
+}
+nav button{
+ background:#20362a;color:white;
+ border:0;padding:12px 16px;
+ border-radius:8px;white-space:nowrap;
+}
+nav button.active{background:#00e676;color:#07110d}
+main{padding:15px}
+h2{font-size:19px;margin:18px 0 12px}
+select{
+ width:100%;padding:13px;
+ background:#17291e;color:white;
+ border:1px solid #345440;border-radius:8px;
+}
+.card{
+ background:#14251b;border:1px solid #294333;
+ border-radius:12px;padding:16px;
+ margin:12px 0;
+}
+.match{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ gap:8px;text-align:center;
+}
+.team{width:37%;font-size:13px}
+.score{font-size:22px;font-weight:bold;color:#00e676}
+.small{font-size:11px;color:#a9b8ae;margin-top:9px}
+.status{color:#00e676;font-size:11px}
+.scorer{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:15px;
+ background:#14251b;border-radius:10px;
+ margin:9px 0;
+}
+.goals{color:#00e676;font-weight:bold}
+#message{color:#ffc75e;font-size:13px;margin-top:12px}
+footer{
+ text-align:center;padding:25px;
+ color:#87978d;font-size:12px;
+}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚽ NGALAM'S SCORE</h1>
+<p>TOUS LES SCORES. TOUS LES CHAMPIONNATS.</p>
+<div class="live">● SCORES EN DIRECT</div>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('scores',this)">⚽ Scores</button>
+<button onclick="showPage('buteurs',this)">🥇 Buteurs</button>
+<button onclick="showPage('infos',this)">ℹ️ Infos</button>
+</nav>
+
+<main>
+
+<section id="scores">
+<h2>🔥 Matchs en direct</h2>
+<div id="liveMatches">
+<div class="card">Chargement des matchs...</div>
+</div>
+
+<h2>🏆 Championnats</h2>
+<select id="league" onchange="loadScorers()">
+<option value="PL">Premier League</option>
+<option value="PD">La Liga</option>
+<option value="SA">Serie A</option>
+<option value="BL1">Bundesliga</option>
+<option value="FL1">Ligue 1</option>
+<option value="CL">Ligue des champions</option>
+<option value="DED">Eredivisie</option>
+<option value="PPL">Liga Portugal</option>
+</select>
+</section>
+
+<section id="buteurs" class="hidden">
+<h2>🥇 Meilleurs buteurs</h2>
+<p class="small">Classement du championnat sélectionné</p>
+<div id="scorers">
+<div class="card">Chargement...</div>
+</div>
+</section>
+
+<section id="infos" class="hidden">
+<h2>NGALAM'S SCORE</h2>
+<div class="card">
+<h3>⚽ Notre application</h3>
+<p class="small">
+NGALAM'S SCORE te permet de suivre les scores,
+les championnats et les meilleurs buteurs.
+</p>
+</div>
+<div class="card">
+<h3>🔄 Actualisation automatique</h3>
+<p class="small">
+Les scores sont actualisés toutes les 60 secondes.
+</p>
+</div>
+<div class="card">
+<h3>📡 Source des données</h3>
+<p class="small">Football-Data.org</p>
+</div>
+</section>
+
+<div id="message"></div>
+
+</main>
+
+<footer>
+NGALAM'S SCORE © 2026<br>
+Le football en temps réel ⚽
+</footer>
+
+<script>
+
+// ENTRE TA CLE API ICI
+const API_KEY = "TON_TOKEN_API_ICI";
+
+const BASE = "https://api.football-data.org/v4";
+
+function showPage(page,button){
+ document.querySelectorAll("main section")
+ .forEach(s=>s.classList.add("hidden"));
+
+ document.getElementById(page).classList.remove("hidden");
+
+ document.querySelectorAll("nav button")
+ .forEach(b=>b.classList.remove("active"));
+
+ button.classList.add("active");
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function api(path){
+ if(API_KEY==="TON_TOKEN_API_ICI"){
+  throw new Error("Ajoute d'abord ta clé API dans le code.");
+ }
+
+ const response=await fetch(BASE+path,{
+  headers:{"X-Auth-Token":API_KEY}
+ });
+
+ if(!response.ok){
+  throw new Error("Erreur API "+response.status+
+  ". Vérifie ta clé et les limites de ton abonnement.");
+ }
+
+ return response.json();
+}
+
+async function loadMatches(){
+ const area=document.getElementById("liveMatches");
+
+ try{
+  const data=await api("/matches?status=LIVE");
+
+  if(!data.matches || data.matches.length===0){
+   area.innerHTML='<div class="card">Aucun match en direct actuellement.</div>';
+   return;
+  }
+
+  area.innerHTML=data.matches.map(m=>{
+   const home=m.score?.fullTime?.home ?? "-";
+   const away=m.score?.fullTime?.away ?? "-";
+
+   return `
+   <div class="card">
+    <div class="match">
+     <div class="team">${escapeHTML(m.homeTeam.name)}</div>
+     <div class="score">${home} - ${away}</div>
+     <div class="team">${escapeHTML(m.awayTeam.name)}</div>
+    </div>
+    <div class="small">
+     ${escapeHTML(m.competition.name)}
+    </div>
+    <div class="status">● ${escapeHTML(m.status)}</div>
+   </div>`;
+  }).join("");
+
+ }catch(error){
+  area.innerHTML='<div class="card">Impossible de charger les matchs.</div>';
+  document.getElementById("message").textContent=error.message;
+ }
+}
+
+async function loadScorers(){
+ const area=document.getElementById("scorers");
+ const league=document.getElementById("league").value;
+
+ area.innerHTML='<div class="card">Chargement des buteurs...</div>';
+
+ try{
+  const data=await api("/competitions/"+league+"/scorers?limit=20");
+
+  if(!data.scorers || data.scorers.length===0){
+   area.innerHTML='<div class="card">Aucun buteur disponible.</div>';
+   return;
+  }
+
+  area.innerHTML=data.scorers.map((s,i)=>`
+   <div class="scorer">
+    <div>
+     <strong>${i+1}. ${escapeHTML(s.player.name)}</strong>
+     <div class="small">
+      ${escapeHTML(s.team.name)}
+     </div>
+    </div>
+    <div class="goals">
+     ⚽ ${s.goals} buts
+    </div>
+   </div>
+  `).join("");
+
+ }catch(error){
+  area.innerHTML='<div class="card">Impossible de charger les buteurs.</div>';
+  document.getElementById("message").textContent=error.message;
+ }
+}
+
+// Actualisation automatique
+function refresh(){
+ loadMatches();
+ loadScorers();
+}
+
+refresh();
+
+setInterval(loadMatches,60000);
+setInterval(loadScorers,900000);
+
+</script>
+</body>
+</html>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
